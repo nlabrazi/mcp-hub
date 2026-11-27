@@ -1,0 +1,141 @@
+{
+  "name": "mcp-hub",
+  "displayName": "MCP Hub",
+  "description": "Manage and sync local MCP servers across Antigravity and OpenAI Codex from a VS Code sidebar.",
+  "version": "0.1.0",
+  "publisher": "nlabrazi",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nlabrazi/mcp-hub.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onView:mcpHub.sidebar"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "mcpHub",
+          "title": "MCP Hub",
+          "icon": "media/mcp-hub.svg"
+        }
+      ]
+    },
+    "views": {
+      "mcpHub": [
+        {
+          "type": "webview",
+          "id": "mcpHub.sidebar",
+          "name": "MCP Servers"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "mcpHub.refresh",
+        "title": "Refresh",
+        "category": "MCP Hub",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "mcpHub.sync",
+        "title": "Sync Antigravity & Codex",
+        "category": "MCP Hub",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "mcpHub.addServer",
+        "title": "Add MCP Server",
+        "category": "MCP Hub",
+        "icon": "$(add)"
+      },
+      {
+        "command": "mcpHub.openConfig",
+        "title": "Open servers.json",
+        "category": "MCP Hub",
+        "icon": "$(json)"
+      },
+      {
+        "command": "mcpHub.openSecrets",
+        "title": "Open secrets.env",
+        "category": "MCP Hub",
+        "icon": "$(key)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "mcpHub.sync",
+          "when": "view == mcpHub.sidebar",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mcpHub.addServer",
+          "when": "view == mcpHub.sidebar",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mcpHub.openConfig",
+          "when": "view == mcpHub.sidebar",
+          "group": "navigation@3"
+        },
+        {
+          "command": "mcpHub.refresh",
+          "when": "view == mcpHub.sidebar",
+          "group": "navigation@4"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "MCP Hub",
+      "properties": {
+        "mcpHub.serversFile": {
+          "type": "string",
+          "default": "~/.config/mcp/servers.json",
+          "description": "Path to the declarative MCP servers registry JSON file."
+        },
+        "mcpHub.secretsFile": {
+          "type": "string",
+          "default": "~/.config/mcp/secrets.env",
+          "description": "Path to the local chmod 600 MCP secrets env file."
+        },
+        "mcpHub.syncCommand": {
+          "type": "string",
+          "default": "~/.local/bin/mcp-sync",
+          "description": "Command invoked to sync MCP servers to Antigravity and Codex."
+        },
+        "mcpHub.chezmoiReadd": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically run 'chezmoi re-add' on servers.json after edits."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --target=node20 --sourcemap",
+    "typecheck": "tsc --noEmit",
+    "test": "esbuild src/mcpService.ts --bundle --outfile=dist/mcpService.cjs --format=cjs --platform=node --target=node20 && node --test tests/mcpService.test.mjs",
+    "package": "npm run build && npx @vscode/vsce package --no-dependencies --allow-missing-repository -o mcp-hub.vsix",
+    "install:local": "npm run package && code --install-extension mcp-hub.vsix --force"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.3.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}
